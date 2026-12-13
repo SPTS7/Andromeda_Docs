@@ -30,8 +30,8 @@ Welcome to the central documentation and operational control center for the **An
 | Drive | Model | Pool | Role & Mountpoint |
 | :--- | :--- | :--- | :--- |
 | **`nvme0n1`** (512GB) | Patriot M.2 P320 NVMe | `rpool` | **Fast Tier:** Host OS root (`/`), 17 LXC rootfs disks and the Home Assistant VM disks (`/rpool/data`), templates |
-| **`sda`** (8.0TB) | Seagate ST8000NM000A HDD | `media-pool` | **Bulk Tier:** Media archive mounted at `/mnt/media` (Jellyfin, Arr stack, qBittorrent) |
-| **`sdb`** (1.0TB) | WDC WD10EARS HDD | `experiments` | **Backup Tier:** Backup destination at `/mnt/experiments/ssd-backups` (`local-experiments-backup`) |
+| **`sda`** (8.0TB) | Seagate ST8000NM000A HDD | `media-pool` | **Bulk + Backup Tier:** Media archive at `/mnt/media` (Jellyfin, Arr stack, qBittorrent) and backups at `/mnt/backups` (`local-backups`, hidden from containers) |
+| **`sdb`** (1.0TB) | WDC WD10EARS HDD | `experiments` | **Experiments only:** test workspace at `/mnt/experiments` (retired from backups: old disk with SMART warnings) |
 
 ### Active Guests (17 LXC + 1 VM)
 * **Media Stack:** `jellyfin` (103), `seerr` (101), `sonarr` (107), `radarr` (108), `bazarr` (106), `lidarr` (118)
@@ -71,15 +71,16 @@ Andromeda_Docs/
 
 ## 💾 Backups & Scheduled Maintenance
 
-All schedules run from `cron` on the Proxmox host (Sundays, host time):
+Sundays, host time:
 
 | Time | Job | Details |
 | :--- | :--- | :--- |
-| 02:00 | `/etc/cron.d/vzdump-weekly` | `vzdump --all` (all CTs + VM 104) to `local-experiments-backup`, snapshot mode, zstd, `keep-last=2` |
-| 03:00 | `backup-pve-host.sh` (root crontab) | Archives `/etc/pve`, network config, fstab, hosts, resolv.conf, cron files and `/root/*.sh` to `/mnt/experiments/ssd-backups/host-config` (keeps last 2) |
+| 01:30 | `sanoid` (timer) | Weekly ZFS snapshot of `rpool/data` (all guest disks), keeps 4. Fast rollback, not a backup |
+| 02:00 | Proxmox job `weekly-all-guests` | `vzdump` of all CTs + VM 104 to `local-backups` (`/mnt/backups` on `sda`), snapshot mode, zstd, `keep-last=3,keep-weekly=4`. Scheduled by `pvescheduler`, results emailed via n8n |
+| 03:00 | `backup-pve-host.sh` (root crontab) | Archives host config (`/etc/pve`, root crontab, `/usr/local` scripts, SSH, kernel/boot settings, package lists) to `/mnt/backups/host-config` (mode 600, keeps last 4) |
 | 04:00 | `update-all-lxcs.sh` (root crontab) | Updates packages in all running containers except `117`, reboots those that need it. Logs in `/var/log/lxc-updates/` |
 
-Backups live on the separate 1 TB `experiments` pool (`sdb`), not on the NVMe system disk. See the [Disaster Recovery Runbook](docs/disaster-recovery.md) for restores.
+Backups live on `sda` (separate from the NVMe system disk) but share it with the media library, and there is no offsite copy. See the [Disaster Recovery Runbook](docs/disaster-recovery.md) for restores, alerts and the restore test.
 
 ---
 

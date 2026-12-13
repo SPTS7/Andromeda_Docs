@@ -71,17 +71,17 @@ export function renderStorageTab(storage) {
       <div class="glass-panel p-5 rounded-2xl">
         <div class="flex items-center gap-2 mb-2">
           <span class="text-amber-400 font-bold text-base">🛡️</span>
-          <h2 class="text-sm font-bold font-outfit text-white uppercase tracking-wider">Disaster Recovery & Backup Target (1TB Disk)</h2>
+          <h2 class="text-sm font-bold font-outfit text-white uppercase tracking-wider">Disaster Recovery & Backup Target (8TB Disk)</h2>
         </div>
         <p class="text-gray-400 leading-relaxed mb-4 text-xs font-outfit">
-          The 1TB HDD (<code class="text-amber-400">sdb</code>) hosts the ZFS pool <code class="text-amber-400">experiments</code>. Its dedicated dataset <code class="text-amber-400">experiments/ssd-backups</code> is mounted at <code class="text-amber-400">/mnt/experiments/ssd-backups</code> and registered in Proxmox as storage target <code class="text-amber-400">local-experiments-backup</code>.
+          The 8TB HDD (<code class="text-amber-400">sda</code>) holds the dataset <code class="text-amber-400">media-pool/backups</code>, mounted at <code class="text-amber-400">/mnt/backups</code> (hidden from containers) and registered in Proxmox as storage target <code class="text-amber-400">local-backups</code>. Weekly backups run Sunday 02:00 (keep 3 + 4 weekly) and results are emailed through n8n. The 1TB disk (<code class="text-amber-400">sdb</code>) is retired from backups.
         </p>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-outfit text-[11px]">
           <div class="bg-[#09090d] border border-gray-900 rounded-xl p-3">
             <div class="text-gray-500 font-bold uppercase text-[9px] mb-1">Target Storage</div>
-            <div class="text-white font-bold font-mono">local-experiments-backup</div>
-            <div class="text-gray-400 mt-1">Directory target on 1TB fallback drive</div>
+            <div class="text-white font-bold font-mono">local-backups</div>
+            <div class="text-gray-400 mt-1">Directory target on the 8TB drive (/mnt/backups)</div>
           </div>
           <div class="bg-[#09090d] border border-gray-900 rounded-xl p-3">
             <div class="text-gray-500 font-bold uppercase text-[9px] mb-1">Backup Mode</div>

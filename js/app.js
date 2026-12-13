@@ -254,7 +254,7 @@ function renderInspectorPanel() {
             <div class="flex justify-between border-b border-gray-900/80 pb-1.5"><span class="text-gray-500">Total System RAM:</span><span class="text-white font-bold">32 GB DDR4</span></div>
             <div class="flex justify-between border-b border-gray-900/80 pb-1.5"><span class="text-gray-500">Primary NVMe:</span><span class="text-gray-300">512 GB (rpool)</span></div>
             <div class="flex justify-between border-b border-gray-900/80 pb-1.5"><span class="text-gray-500">Bulk Media HDD:</span><span class="text-gray-300">8.0 TB (media-pool)</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Backup Target:</span><span class="text-amber-400 font-bold">1.0 TB (experiments)</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Backup Target:</span><span class="text-amber-400 font-bold">8.0 TB (media-pool)</span></div>
           </div>
 
           <div class="bg-[#09090d] border border-gray-900 rounded-xl p-3 space-y-2 text-[11px] font-mono">

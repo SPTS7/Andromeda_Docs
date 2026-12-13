@@ -28,17 +28,18 @@
       "deviceModel": "Seagate ST8000NM000A 8TB HDD",
       "size": "7.3 TB",
       "type": "Bulk Storage HDD (ZFS)",
-      "used": "1.37 TB",
-      "available": "5.77 TB",
-      "usagePercent": 19,
-      "role": "High-Capacity Media Archive (Movies, Shows, Music, Torrents)",
+      "used": "1.44 TB",
+      "available": "5.70 TB",
+      "usagePercent": 20,
+      "role": "High-Capacity Media Archive (Movies, Shows, Music, Torrents) and Backup Target (vzdump + host config)",
       "color": "#3b82f6",
       "partitions": [
         { "name": "sda1", "size": "7.3 TB", "type": "ZFS Member (media-pool)" },
         { "name": "sda9", "size": "8.0 MB", "type": "ZFS Reserved" }
       ],
       "datasets": [
-        { "name": "media-pool", "mountpoint": "/mnt/media", "used": "1.37 TB", "desc": "Shared media storage bind-mounted into Jellyfin, Arr stack, and qBittorrent" }
+        { "name": "media-pool", "mountpoint": "/mnt/media", "used": "1.37 TB", "desc": "Shared media storage bind-mounted into Jellyfin, Arr stack, and qBittorrent" },
+        { "name": "media-pool/backups", "mountpoint": "/mnt/backups", "used": "67.9 GB", "desc": "Weekly vzdump backups of all CTs and VM 104 (local-backups, keep-last=3 + keep-weekly=4) plus host-config archives. Not mounted inside any container" }
       ]
     },
     {
@@ -46,19 +47,19 @@
       "device": "sdb",
       "deviceModel": "WDC WD10EARS 1TB HDD",
       "size": "928 GB",
-      "type": "Fallback & Backup Target (ZFS)",
-      "used": "59.6 GB",
-      "available": "840 GB",
-      "usagePercent": 6,
-      "role": "Proxmox vzdump Backup Target & Experimental Workspace",
+      "type": "Experiments Workspace (ZFS)",
+      "used": "1.2 MB",
+      "available": "899 GB",
+      "usagePercent": 0,
+      "role": "Experimental Workspace (retired from backups: old disk with SMART warnings)",
       "color": "#f59e0b",
       "partitions": [
         { "name": "sdb1", "size": "931.5 GB", "type": "ZFS Member (experiments pool)" },
         { "name": "sdb9", "size": "8.0 MB", "type": "ZFS Reserved" }
       ],
       "datasets": [
-        { "name": "experiments", "mountpoint": "/mnt/experiments", "used": "59.6 GB", "desc": "Root experiments dataset" },
-        { "name": "experiments/ssd-backups", "mountpoint": "/mnt/experiments/ssd-backups", "used": "59.6 GB", "desc": "Weekly vzdump backups of all CTs and VM 104 (local-experiments-backup) plus host-config archives" }
+        { "name": "experiments", "mountpoint": "/mnt/experiments", "used": "1.2 MB", "desc": "Root experiments dataset (Immich and other tests)" },
+        { "name": "experiments/ssd-backups", "mountpoint": "/mnt/experiments/ssd-backups", "used": "96 KB", "desc": "Old backup folder, now empty (backups moved to media-pool/backups). Can be destroyed" }
       ]
     }
   ],
@@ -82,12 +83,12 @@
       "status": "available"
     },
     {
-      "id": "local-experiments-backup",
+      "id": "local-backups",
       "type": "dir",
-      "path": "/mnt/experiments/ssd-backups",
+      "path": "/mnt/backups",
       "content": "backup",
-      "used": "59.6 GB",
-      "maxdisk": "899 GB",
+      "used": "67.9 GB",
+      "maxdisk": "5.77 TB",
       "status": "available"
     }
   ]

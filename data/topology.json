@@ -42,12 +42,12 @@
   "storageNodes": [
     {
       "id": "hdd-array",
-      "label": "Mounted Bulk Media Array (8TB ZFS media-pool -> /mnt/media)",
+      "label": "Bulk Media + Backups (8TB ZFS media-pool -> /mnt/media, /mnt/backups)",
       "color": "#3b82f6"
     },
     {
       "id": "backup-array",
-      "label": "1TB Fallback & Backup Target (ZFS experiments -> /mnt/experiments/ssd-backups)",
+      "label": "1TB Experiments Workspace (ZFS experiments -> /mnt/experiments)",
       "color": "#f59e0b"
     },
     {
@@ -83,7 +83,7 @@
       { "from": "sonarr", "to": "hdd-array", "label": "Media Mount" },
       { "from": "radarr", "to": "hdd-array", "label": "Media Mount" },
       { "from": "lidarr", "to": "hdd-array", "label": "Media Mount" },
-      { "from": "nvme-pool", "to": "backup-array", "label": "PVE vzdump Snapshots" }
+      { "from": "nvme-pool", "to": "hdd-array", "label": "Weekly vzdump -> /mnt/backups" }
     ]
   }
 }
