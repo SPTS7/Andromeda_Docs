@@ -9,14 +9,14 @@ This runbook provides complete, tested procedures for restoring the **Andromeda 
 | Device | Model / Specs | Capacity | Filesystem / Pool | Role & Mountpoint |
 | :--- | :--- | :--- | :--- | :--- |
 | **`nvme0n1`** | Patriot M.2 P320 NVMe | 512 GB | ZFS (`rpool`) | **System Root & Cache:** PVE OS (`/`), LXC rootfs disks (`/rpool/data`), Templates (`/var/lib/vz`) |
-| **`sda`** | WDC Bulk Storage HDD | 7.3 TB | ZFS (`media-pool`) | **Media Bulk Pool:** Mounted at `/mnt/media`. Bind-mounted into Jellyfin, Arr stack, and qBittorrent |
+| **`sda`** | Seagate ST8000NM000A HDD | 7.3 TB | ZFS (`media-pool`) | **Media Bulk Pool:** Mounted at `/mnt/media`. Bind-mounted into Jellyfin, Arr stack, and qBittorrent |
 | **`sdb`** | WDC WD10EARS HDD | 1.0 TB | ZFS (`experiments`) | **Backup Target & Fallback:** Dataset `experiments/ssd-backups` mounted at `/mnt/experiments/ssd-backups` (`local-experiments-backup`) |
 
 ---
 
 ## 🛡️ Step 0: Ensure Backups Are Active on the 1TB Disk
 
-Before a disaster happens, automated weekly container backups must be written to the 1TB backup target (`local-experiments-backup`).
+Before a disaster happens, automated weekly backups of all containers and the Home Assistant VM (104) must be written to the 1TB backup target (`local-experiments-backup`).
 
 ### 1. Verify Storage Registration in Proxmox
 Run in the Proxmox shell:
@@ -28,24 +28,17 @@ Ensure the entry for `local-experiments-backup` exists:
 dir: local-experiments-backup
 	path /mnt/experiments/ssd-backups
 	content backup
-	prune-backups keep-weekly=4
-	shared 0
 ```
 
-### 2. Configure Weekly Automated Snapshot Job
-In the Proxmox Web GUI:
-1. Navigate to **Datacenter -> Backup -> Add**.
-2. **Node:** `server`
-3. **Storage:** `local-experiments-backup`
-4. **Selection Mode:** `All containers`
-5. **Schedule:** `Weekly (e.g. Sunday 02:00)`
-6. **Mode:** `Snapshot` (zero downtime)
-7. **Compression:** `Zstandard (zstd)`
-
-*Or via CLI in `/etc/pve/vzdump.cron`:*
+### 2. Weekly Automated Snapshot Job
+The weekly job is a cron file on the host, `/etc/cron.d/vzdump-weekly` (the Datacenter -> Backup job list is empty). Note that files in `/etc/cron.d` **must include the user column** (`root`), otherwise cron silently ignores the line:
 ```cron
-0 2 * * 0           root vzdump 100 101 102 103 105 106 107 108 109 110 111 112 113 114 115 116 117 118 --storage local-experiments-backup --mode snapshot --compress zstd --prune-backups keep-weekly=4
+0 2 * * 0 root /usr/bin/vzdump --all --storage local-experiments-backup --mode snapshot --compress zstd --prune-backups keep-last=2
 ```
+It covers every container plus VM 104. Two archives per guest are kept.
+
+### 3. Host Configuration Backup
+`/usr/local/bin/backup-pve-host.sh` runs from root's crontab (Sunday 03:00) and writes `pve-host-backup-<date>.tar.gz` (`/etc/pve`, network, fstab, hosts, cron, `/root/*.sh`) to `/mnt/experiments/ssd-backups/host-config`, keeping the last 2. Root's crontab must define `PATH` (including `/usr/sbin`) or the `pct`-based scripts fail silently.
 
 ---
 
@@ -55,7 +48,7 @@ If the primary NVMe SSD dies completely, the Proxmox host OS and LXC container r
 
 ### Phase 1: Fresh Proxmox Base Installation
 1. Physically replace the defective NVMe drive with a new 512GB+ SSD.
-2. Boot from a Proxmox VE 8.x USB installer.
+2. Boot from a Proxmox VE 9.x USB installer.
 3. During the installation target disk prompt:
    - Select the new NVMe drive.
    - Filesystem: **ZFS (RAID0)**.
@@ -85,43 +78,46 @@ cat << 'EOF' >> /etc/pve/storage.cfg
 dir: local-experiments-backup
 	path /mnt/experiments/ssd-backups
 	content backup
-	prune-backups keep-weekly=4
-	shared 0
 EOF
 ```
 
-### Phase 4: Batch-Restore All Containers
-Restore all 18 LXC containers directly to the fresh NVMe `local-zfs` pool using `pct restore`:
+### Phase 4: Batch-Restore All Guests
+Two archives per guest are kept, so restore only the **newest** archive of each VMID. Restore the 17 LXC containers to the fresh NVMe `local-zfs` pool with `pct restore`, then the Home Assistant VM with `qmrestore`:
 
 ```bash
 BACKUP_DIR="/mnt/experiments/ssd-backups/dump"
 
-# Restore containers in sequence
-for archive in "$BACKUP_DIR"/vzdump-lxc-*.tar.zst; do
-    [ -f "$archive" ] || continue
-    VMID=$(echo "$archive" | grep -o -E '[0-9]{3}' | head -n 1)
+# Containers: newest archive per VMID
+for VMID in 100 101 102 103 105 106 107 108 109 110 111 112 113 114 116 117 118; do
+    archive=$(ls -t "$BACKUP_DIR"/vzdump-lxc-${VMID}-*.tar.zst 2>/dev/null | head -n 1)
+    [ -n "$archive" ] || { echo "!!! No backup found for CT $VMID"; continue; }
     echo ">>> Restoring CT $VMID from $archive..."
     pct restore "$VMID" "$archive" --storage local-zfs
 done
+
+# Home Assistant VM (104)
+vm_archive=$(ls -t "$BACKUP_DIR"/vzdump-qemu-104-*.vma.zst | head -n 1)
+qmrestore "$vm_archive" 104 --storage local-zfs
 ```
 
-### Phase 5: Re-link Device Passthrough for Ollama & Jellyfin
-If Jellyfin (CT 103) or Ollama (CT 115) require Intel GPU transcoding, re-verify their `/etc/pve/lxc/<ID>.conf` lines:
+> Host configuration (`/etc/pve`, network, cron) can be recovered from the newest `/mnt/experiments/ssd-backups/host-config/pve-host-backup-*.tar.gz`.
+
+### Phase 5: Re-link Device Passthrough for Jellyfin & Home Assistant
+If Jellyfin (CT 103) requires Intel GPU transcoding, re-verify its `/etc/pve/lxc/<ID>.conf` lines. Also confirm the USB serial dongle (`usb0: host=10c4:ea60`) is still attached to VM 104 (`qm config 104`):
 ```ini
 # CT 103 (Jellyfin)
 lxc.cgroup2.devices.allow: c 226:* rwm
 lxc.mount.entry: /dev/dri renderD128 none bind,optional,create=file
 
-# CT 115 (Ollama)
-dev0: /dev/dri/renderD128,gid=993
-dev1: /dev/dri/card0,gid=44
+# CT 103 also binds /dev/dri/card0 and /dev/net/tun (Tailscale)
 ```
 
 ### Phase 6: Start All Services
 ```bash
 pct start 109 # WireGuard VPN Gateway must start first!
 sleep 5
-pct start 100 101 102 103 105 106 107 108 110 111 112 113 114 115 116 117 118
+pct start 100 101 102 103 105 106 107 108 110 111 112 113 114 116 117 118
+qm start 104 # Home Assistant
 ```
 
 ---

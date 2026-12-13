@@ -256,24 +256,6 @@
     "docLink": "https://docs.n8n.io/",
     "scriptLink": "https://community-scripts.org/"
   },
-  "ollama": {
-    "id": "115",
-    "name": "ollama",
-    "status": "running",
-    "ip": "192.168.1.15",
-    "bridge": "vmbr0",
-    "gateway": "192.168.1.254",
-    "cpu": 8,
-    "ram": "20.00 GiB",
-    "ramVal": 20,
-    "disk": "35.00 GiB",
-    "diskVal": 35,
-    "desc": "Local LLM inference server with Intel GPU transcoding/passthrough support.",
-    "tags": ["ai", "inference"],
-    "color": "#eab308",
-    "docLink": "https://ollama.com/",
-    "scriptLink": "https://community-scripts.org/"
-  },
   "pulse": {
     "id": "116",
     "name": "pulse",

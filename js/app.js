@@ -95,8 +95,8 @@ function updateUI() {
   const sys = state.data.system || {
     hostname: 'server',
     node: 'server',
-    kernel: '6.8.12-43-pve',
-    pveVersion: 'pve-manager/8.4.21',
+    kernel: 'unknown',
+    pveVersion: 'unknown',
     uptimeFormatted: '4 days'
   };
 
@@ -131,7 +131,7 @@ function updateUI() {
         </div>
         <div class="flex justify-between items-center text-gray-500">
           <span>Active LXCs:</span>
-          <span class="text-emerald-400 font-bold">18 / 18</span>
+          <span class="text-emerald-400 font-bold">${sys.activeContainers ?? Object.keys(state.data.containers).length} / ${sys.totalContainers ?? Object.keys(state.data.containers).length}</span>
         </div>
       </div>
     </div>
@@ -149,7 +149,7 @@ function updateUI() {
         </div>
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span class="text-xs font-mono text-gray-400 uppercase tracking-wider font-bold">PVE 8.4.21</span>
+          <span class="text-xs font-mono text-gray-400 uppercase tracking-wider font-bold">PVE ${(sys.pveVersion || '').split('/')[1] || ''}</span>
         </div>
       </header>
 
@@ -245,7 +245,7 @@ function renderInspectorPanel() {
           </div>
 
           <p class="text-xs text-gray-400 font-outfit mb-4">
-            Production hypervisor running Proxmox VE 8.4.21 on Debian 12.
+            Production hypervisor running Proxmox VE ${(sys.pveVersion || '').split('/')[1] || ''} on Debian 13.
           </p>
 
           <div class="bg-[#09090d] border border-gray-900 rounded-xl p-3.5 space-y-2 text-[11px] font-mono mb-5">
@@ -259,9 +259,9 @@ function renderInspectorPanel() {
 
           <div class="bg-[#09090d] border border-gray-900 rounded-xl p-3 space-y-2 text-[11px] font-mono">
             <div class="text-[10px] font-bold text-gray-500 uppercase tracking-wider font-outfit">Operational Status</div>
-            <div class="flex justify-between"><span class="text-gray-500">LXC Containers:</span><span class="text-emerald-400 font-bold">18 Running</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">LXC Containers:</span><span class="text-emerald-400 font-bold">${sys.activeContainers ?? Object.keys(state.data.containers).length} Running</span></div>
             <div class="flex justify-between"><span class="text-gray-500">Host IPv4:</span><span class="text-cyan-400 font-bold">192.168.1.100</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">PVE Kernel:</span><span class="text-gray-300">6.8.12-43-pve</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">PVE Kernel:</span><span class="text-gray-300">${sys.kernel || 'unknown'}</span></div>
           </div>
         </div>
 

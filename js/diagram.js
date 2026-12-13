@@ -106,7 +106,7 @@ export function renderTopologySvg(topology, containers, activeFlow = 'all', sele
     const pos = nodePositions[ing.id];
     nodesMarkup += `<g transform=\"translate(${pos.x}, ${pos.y})\"><rect width=\"${pos.w}\" height=\"${pos.h}\" rx=\"20\" fill=\"#0f1016\" stroke=\"${pos.color}\" stroke-width=\"1.2\" /><text x=\"${pos.w / 2}\" y=\"24\" text-anchor=\"middle\" class=\"text-[11px] font-bold fill-white uppercase tracking-wider font-outfit select-none\">${ing.label}</text></g>`;
   });
-  nodesMarkup += `<rect x=\"30\" y=\"${hostBoxY}\" width=\"1260\" height=\"${hostBoxH}\" rx=\"20\" fill=\"#09090d\" stroke=\"#1c1c24\" stroke-width=\"1.5\" /><text x=\"50\" y=\"${hostBoxY + 24}\" class=\"text-[11px] font-bold fill-gray-500 uppercase tracking-widest font-outfit select-none\">Host Environment: Andromeda Proxmox VE (Kernel 6.8.12-43-pve)</text>`;
+  nodesMarkup += `<rect x=\"30\" y=\"${hostBoxY}\" width=\"1260\" height=\"${hostBoxH}\" rx=\"20\" fill=\"#09090d\" stroke=\"#1c1c24\" stroke-width=\"1.5\" /><text x=\"50\" y=\"${hostBoxY + 24}\" class=\"text-[11px] font-bold fill-gray-500 uppercase tracking-widest font-outfit select-none\">Host Environment: Andromeda Proxmox VE</text>`;
   stacks.forEach(st => {
     const cfg = stackConfigs[st.id] || { x: 50, w: 200 };
     nodesMarkup += `<rect x=\"${cfg.x}\" y=\"${hostBoxY + 40}\" width=\"${cfg.w}\" height=\"${hostBoxH - 65}\" rx=\"14\" fill=\"#0d0d12\" stroke=\"#181820\" /><text x=\"${cfg.x + cfg.w / 2}\" y=\"${hostBoxY + 30}\" text-anchor=\"middle\" class=\"text-[11px] font-bold fill-gray-400 uppercase tracking-wider font-outfit select-none\">${st.title}</text>`;

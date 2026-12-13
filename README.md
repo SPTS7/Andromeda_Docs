@@ -1,8 +1,8 @@
 # 🌌 Andromeda Server Documentation
 
-[![Proxmox VE](https://img.shields.io/badge/Proxmox_VE-8.4.21-E57000?logo=proxmox&logoColor=white)](https://www.proxmox.com/)
-[![Kernel](https://img.shields.io/badge/Kernel-6.8.12--43--pve-black?logo=linux&logoColor=white)](https://kernel.org)
-[![Containers](https://img.shields.io/badge/LXC_Containers-18_Active-10b981)]()
+[![Proxmox VE](https://img.shields.io/badge/Proxmox_VE-9.3.1-E57000?logo=proxmox&logoColor=white)](https://www.proxmox.com/)
+[![Kernel](https://img.shields.io/badge/Kernel-7.0.14--31--pve-black?logo=linux&logoColor=white)](https://kernel.org)
+[![Containers](https://img.shields.io/badge/LXC_Containers-17_Active-10b981)]()
 [![Disaster Recovery](https://img.shields.io/badge/Disaster_Recovery-Runbook-red)](docs/disaster-recovery.md)
 [![Agent Guide](https://img.shields.io/badge/Agent_Rules-.agents-8b5cf6)](.agents)
 
@@ -24,19 +24,20 @@ Welcome to the central documentation and operational control center for the **An
 * **Host:** Dell Precision 3630 Tower (`server`)
 * **CPU:** Intel Core i7-8700K (6 Cores / 12 Threads @ 3.70GHz)
 * **RAM:** 32 GB DDR4
-* **OS:** Proxmox VE 8.4.21 (Kernel `6.8.12-43-pve`)
+* **OS:** Proxmox VE 9.3.1 (Kernel `7.0.14-31-pve`)
 
 ### Storage Strategy
 | Drive | Model | Pool | Role & Mountpoint |
 | :--- | :--- | :--- | :--- |
-| **`nvme0n1`** (512GB) | Patriot M.2 P320 NVMe | `rpool` | **Fast Tier:** Host OS root (`/`), 18 LXC rootfs disks (`/rpool/data`), templates |
-| **`sda`** (8.0TB) | WDC Bulk Storage HDD | `media-pool` | **Bulk Tier:** Media archive mounted at `/mnt/media` (Jellyfin, Arr stack, qBittorrent) |
+| **`nvme0n1`** (512GB) | Patriot M.2 P320 NVMe | `rpool` | **Fast Tier:** Host OS root (`/`), 17 LXC rootfs disks and the Home Assistant VM disks (`/rpool/data`), templates |
+| **`sda`** (8.0TB) | Seagate ST8000NM000A HDD | `media-pool` | **Bulk Tier:** Media archive mounted at `/mnt/media` (Jellyfin, Arr stack, qBittorrent) |
 | **`sdb`** (1.0TB) | WDC WD10EARS HDD | `experiments` | **Backup Tier:** Backup destination at `/mnt/experiments/ssd-backups` (`local-experiments-backup`) |
 
-### Active LXC Containers (18)
+### Active Guests (17 LXC + 1 VM)
 * **Media Stack:** `jellyfin` (103), `seerr` (101), `sonarr` (107), `radarr` (108), `bazarr` (106), `lidarr` (118)
 * **Gateway & VPN:** `wireguard` (109) with isolated VPN routing for `qbittorrent` (110) and `prowlarr` (105)
-* **AI & Agent Stack:** `ollama` (115, Intel GPU passthrough), `hermesagent` (117), `n8n` (114)
+* **AI & Automation:** `hermesagent` (117), `n8n` (114)
+* **Virtual Machine:** `homeassistant` (VM 104, Home Assistant OS, USB dongle passthrough)
 * **Tools & Utilities:** `homepage` (102), `pulse` (116), `paperless-ngx` (112), `bentopdf` (111), `flaresolverr` (113), `docker` (100)
 
 ---
@@ -48,8 +49,8 @@ Andromeda_Docs/
 ├── .agents                   # Operational instructions for AI agents
 ├── AGENTS.md                 # Markdown duplicate for GitHub / tool discovery
 ├── data/                     # Single Source of Truth (Pure Data Layer)
-│   ├── system.json           # Host specs, CPU, RAM, Proxmox kernel
-│   ├── containers.json       # Specifications & limits for all 18 LXCs
+│   ├── system.json           # Host specs, CPU, RAM, Proxmox kernel, VMs
+│   ├── containers.json       # Specifications & limits for all 17 LXCs
 │   ├── storage.json          # Block devices, ZFS pools, datasets, mountpoints
 │   ├── network.json          # Bridge interfaces & WireGuard gateway routing
 │   └── topology.json         # Diagram stacks, groupings, and traffic flows
@@ -65,6 +66,20 @@ Andromeda_Docs/
 ├── index.html                # Lightweight, clean dashboard entrypoint
 └── README.md
 ```
+
+---
+
+## 💾 Backups & Scheduled Maintenance
+
+All schedules run from `cron` on the Proxmox host (Sundays, host time):
+
+| Time | Job | Details |
+| :--- | :--- | :--- |
+| 02:00 | `/etc/cron.d/vzdump-weekly` | `vzdump --all` (all CTs + VM 104) to `local-experiments-backup`, snapshot mode, zstd, `keep-last=2` |
+| 03:00 | `backup-pve-host.sh` (root crontab) | Archives `/etc/pve`, network config, fstab, hosts, resolv.conf, cron files and `/root/*.sh` to `/mnt/experiments/ssd-backups/host-config` (keeps last 2) |
+| 04:00 | `update-all-lxcs.sh` (root crontab) | Updates packages in all running containers except `117`, reboots those that need it. Logs in `/var/log/lxc-updates/` |
+
+Backups live on the separate 1 TB `experiments` pool (`sdb`), not on the NVMe system disk. See the [Disaster Recovery Runbook](docs/disaster-recovery.md) for restores.
 
 ---
 

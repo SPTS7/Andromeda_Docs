@@ -30,7 +30,7 @@
       "id": "ai",
       "title": "AI & Automation",
       "color": "#eab308",
-      "containers": ["ollama", "n8n", "hermesagent"]
+      "containers": ["n8n", "hermesagent"]
     },
     {
       "id": "tools",
@@ -76,10 +76,7 @@
       { "from": "bazarr", "to": "radarr", "label": "Subtitles" },
       { "from": "flaresolverr", "to": "prowlarr", "label": "CF Bypass" }
     ],
-    "ai": [
-      { "from": "hermesagent", "to": "ollama", "label": "Inference Loop" },
-      { "from": "n8n", "to": "ollama", "label": "Workflow Tasks" }
-    ],
+    "ai": [],
     "storage": [
       { "from": "qbittorrent", "to": "hdd-array", "label": "Torrents" },
       { "from": "jellyfin", "to": "hdd-array", "label": "Library" },
