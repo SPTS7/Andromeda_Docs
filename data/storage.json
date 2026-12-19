@@ -6,9 +6,9 @@
       "deviceModel": "Patriot M.2 P320 512GB",
       "size": "472 GB",
       "type": "NVMe SSD (ZFS RAID0)",
-      "used": "45.0 GB",
-      "available": "412 GB",
-      "usagePercent": 10,
+      "used": "52.9 GB",
+      "available": "405 GB",
+      "usagePercent": 11,
       "role": "Host OS Root, LXC Root Disks, System Cache",
       "color": "#ec4899",
       "partitions": [
@@ -17,8 +17,8 @@
         { "name": "nvme0n1p3", "size": "475.9 GB", "type": "ZFS Member (rpool)" }
       ],
       "datasets": [
-        { "name": "rpool/ROOT/pve-1", "mountpoint": "/", "used": "5.13 GB", "desc": "Proxmox Host OS Root filesystem" },
-        { "name": "rpool/data", "mountpoint": "/rpool/data", "used": "38.9 GB", "desc": "LXC rootfs subvolumes (CT 100-118, no CT 115) and Home Assistant VM 104 disks" },
+        { "name": "rpool/ROOT/pve-1", "mountpoint": "/", "used": "6.02 GB", "desc": "Proxmox Host OS Root filesystem" },
+        { "name": "rpool/data", "mountpoint": "/rpool/data", "used": "45.8 GB", "desc": "LXC rootfs subvolumes (CT 100-118, no CT 115) and Home Assistant VM 104 disks" },
         { "name": "rpool/var-lib-vz", "mountpoint": "/var/lib/vz", "used": "990 MB", "desc": "Container templates, ISO images, and local storage" }
       ]
     },
@@ -28,9 +28,9 @@
       "deviceModel": "Seagate ST8000NM000A 8TB HDD",
       "size": "7.3 TB",
       "type": "Bulk Storage HDD (ZFS)",
-      "used": "1.44 TB",
-      "available": "5.70 TB",
-      "usagePercent": 20,
+      "used": "1.45 TB",
+      "available": "5.69 TB",
+      "usagePercent": 19,
       "role": "High-Capacity Media Archive (Movies, Shows, Music, Torrents) and Backup Target (vzdump + host config)",
       "color": "#3b82f6",
       "partitions": [
@@ -38,7 +38,7 @@
         { "name": "sda9", "size": "8.0 MB", "type": "ZFS Reserved" }
       ],
       "datasets": [
-        { "name": "media-pool", "mountpoint": "/mnt/media", "used": "1.37 TB", "desc": "Shared media storage bind-mounted into Jellyfin, Arr stack, and qBittorrent" },
+        { "name": "media-pool", "mountpoint": "/mnt/media", "used": "1.39 TB", "desc": "Shared media storage bind-mounted into Jellyfin, Arr stack, and qBittorrent" },
         { "name": "media-pool/backups", "mountpoint": "/mnt/backups", "used": "67.9 GB", "desc": "Weekly vzdump backups of all CTs and VM 104 (local-backups, keep-last=3 + keep-weekly=4) plus host-config archives. Not mounted inside any container" }
       ]
     },
@@ -69,7 +69,7 @@
       "type": "zfspool",
       "pool": "rpool/data",
       "content": "rootdir,images",
-      "used": "38.9 GB",
+      "used": "45.8 GB",
       "maxdisk": "451 GB",
       "status": "available"
     },

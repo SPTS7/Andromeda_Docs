@@ -154,9 +154,20 @@ cp -a usr/local/bin/* /usr/local/bin/; cp -a usr/local/sbin/* /usr/local/sbin/
 cp -a etc/ssh/. /etc/ssh/; cp -a root/.ssh/. /root/.ssh/     # keeps the server's SSH identity and your keys
 cp -a etc/sanoid /etc/                          # then: apt install sanoid
 cp etc/pve/jobs.cfg etc/pve/user.cfg /etc/pve/ 2>/dev/null  # backup job and users
+cp -a etc/systemd/system/cpu-epp.service etc/systemd/system/zfs-txg-timeout.service etc/systemd/system/powertop.service /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now cpu-epp.service zfs-txg-timeout.service powertop.service   # power and SSD-wear tuning
+diff etc/fstab /etc/fstab                       # review by hand; do not blindly overwrite (see below)
 cat state/dpkg-selections.txt | head           # package list for reference; kernel args in state/kernel-cmdline.txt
 ```
 Re-create the notification target and matcher (Step 0, section 5) if `/etc/pve/notifications.cfg` is missing.
+
+**Host tuning that is not in the archive.** These settings were added after the archive layout was fixed. Re-apply them by hand after a rebuild:
+- `zfs set atime=off rpool`: a fresh pool defaults to `on`, which turns every read into a metadata write on the SSD.
+- `/etc/lvm/lvm.conf`: add `"r|/dev/sd.*|"` to `global_filter` in the `devices` section. The host uses no LVM, and without the filter the LVM scans behind Proxmox's disk list read the HDDs and keep them awake.
+- `/etc/hdparm.conf`: spin-down timers for the HDDs (`spindown_time = 242` is about 1 hour for `sda`, `120` is 10 minutes for `sdb`). Apply with `hdparm -S <value> /dev/sdX` or by rebooting.
+- `/etc/systemd/journald.conf.d/size.conf` with `SystemMaxUse=200M` to cap the journal.
+- `/etc/fstab` must **not** contain an ext4 line for `/mnt/media`. The media is the ZFS pool `media-pool`, which ZFS mounts itself, and a stale line makes every boot wait 90 seconds for a disk that does not exist.
+- Services that are intentionally disabled: `ksmtuned`, `multipathd`, `rpcbind`, `nfs-blkmap`.
 
 ### Phase 5: Re-link Device Passthrough for Jellyfin & Home Assistant
 If Jellyfin (CT 103) requires Intel GPU transcoding, re-verify its `/etc/pve/lxc/<ID>.conf` lines. Also confirm the USB serial dongle (`usb0: host=10c4:ea60`) is still attached to VM 104 (`qm config 104`):

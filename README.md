@@ -1,7 +1,7 @@
 # 🌌 Andromeda Server Documentation
 
 [![Proxmox VE](https://img.shields.io/badge/Proxmox_VE-9.3.1-E57000?logo=proxmox&logoColor=white)](https://www.proxmox.com/)
-[![Kernel](https://img.shields.io/badge/Kernel-7.0.14--31--pve-black?logo=linux&logoColor=white)](https://kernel.org)
+[![Kernel](https://img.shields.io/badge/Kernel-7.0.14--35--pve-black?logo=linux&logoColor=white)](https://kernel.org)
 [![Containers](https://img.shields.io/badge/LXC_Containers-17_Active-10b981)]()
 [![Disaster Recovery](https://img.shields.io/badge/Disaster_Recovery-Runbook-red)](docs/disaster-recovery.md)
 [![Agent Guide](https://img.shields.io/badge/Agent_Rules-.agents-8b5cf6)](.agents)
@@ -24,7 +24,7 @@ Welcome to the central documentation and operational control center for the **An
 * **Host:** Dell Precision 3630 Tower (`server`)
 * **CPU:** Intel Core i7-8700K (6 Cores / 12 Threads @ 3.70GHz)
 * **RAM:** 32 GB DDR4
-* **OS:** Proxmox VE 9.3.1 (Kernel `7.0.14-31-pve`)
+* **OS:** Proxmox VE 9.3.1 (Kernel `7.0.14-35-pve`)
 
 ### Storage Strategy
 | Drive | Model | Pool | Role & Mountpoint |
