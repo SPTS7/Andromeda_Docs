@@ -1,0 +1,45 @@
+/* Route map on the dashboard (js/routeMap.js). Everything is scoped with the rm- prefix. */
+.rm { --rm-card:#14141b; --rm-line:#2b2a36; --rm-ink:#f1f0f6; --rm-muted:#a5a3b3; --rm-soft:#8b899c;
+  --rm-vpn:#a78bfa; --rm-web:#d6d3e4; --rm-tail:#5cc8e0; --rm-disk:#6ea8fe; --rm-stop:#f0716f;
+  --rm-route:var(--rm-web); display:flex; flex-direction:column; gap:12px; min-width:0; font-family:'Outfit',sans-serif; }
+.rm-bar { display:flex; flex-wrap:wrap; gap:6px; }
+.rm-bar button { display:flex; align-items:center; gap:8px; min-height:36px; padding:6px 12px; border:1px solid var(--rm-line); border-radius:8px; background:#09090d; color:var(--rm-muted); font-size:13px; font-weight:500; transition:color .15s,border-color .15s; }
+.rm-bar button[data-route]:not([data-route="all"])::before { content:''; width:18px; height:4px; border-radius:2px; background:var(--rm-route); }
+.rm-bar button:hover { color:var(--rm-ink); border-color:var(--rm-soft); }
+.rm-bar button[aria-pressed="true"] { color:var(--rm-ink); border-color:var(--rm-route); background:#15141d; }
+.rm [data-route="web"] { --rm-route:var(--rm-web); } .rm [data-route="vpn"] { --rm-route:var(--rm-vpn); } .rm [data-route="shared"], .rm [data-route="private"] { --rm-route:var(--rm-tail); }
+.rm [data-route="disk"] { --rm-route:var(--rm-disk); } .rm [data-route="blocked"] { --rm-route:var(--rm-stop); }
+.rm button:focus-visible, .rm a:focus-visible { outline:2px solid var(--rm-ink); outline-offset:2px; }
+.rm-frame { border:1px solid var(--rm-line); border-radius:12px; background:#09090d; overflow-x:auto; }
+/* Fits the page: as wide as the column, but never taller than what is left under the header. */
+.rm-svg { display:block; width:100%; min-width:960px; height:auto; max-height:max(540px, calc(100vh - 322px)); }
+.rm-svg text { fill:var(--rm-ink); user-select:none; }
+.rm-svg .rm-name { font-size:16px; font-weight:600; } .rm-svg .rm-tight { font-size:15px; } .rm-svg .rm-big { font-size:19px; font-weight:600; }
+.rm-svg .rm-sub { font-size:13px; fill:var(--rm-muted); } .rm-svg .rm-zone { font-size:14px; font-weight:500; fill:var(--rm-muted); }
+.rm-svg .rm-num { font-family:'Fira Code',monospace; font-size:12px; fill:var(--rm-soft); }
+.rm-box { fill:var(--rm-card); stroke:var(--rm-line); stroke-width:1.2; }
+.rm-area { fill:#fff; fill-opacity:.015; stroke:var(--rm-line); }
+.rm-node { cursor:pointer; outline:none; }
+.rm-node, .rm-deco, .rm-track { transition:opacity .18s; }
+.rm-node:hover .rm-box, .rm-node:focus-visible .rm-box { stroke:var(--rm-ink); }
+.rm-node.rm-picked .rm-box { stroke:var(--rm-route); stroke-width:2.4; }
+.rm-track { fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:5; }
+.rm-track.rm-tube { stroke-width:20; opacity:.24; }
+.rm-stop { fill:#09090d; stroke-width:3; }
+.rm-focus .rm-dim { opacity:.16; } .rm-focus .rm-tube.rm-dim { opacity:.04; }
+.rm-wall path { fill:none; stroke:var(--rm-stop); stroke-width:3; stroke-dasharray:7 6; }
+.rm-wall .rm-end { stroke-width:5; stroke-dasharray:none; stroke-linecap:round; }
+.rm-svg .rm-wall text { fill:var(--rm-stop); font-size:13px; }
+.rm-trace path { fill:none; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; }
+.rm-trace .rm-run { stroke:#fff; stroke-width:3; stroke-dasharray:2 26; animation:rm-run 1.1s linear infinite; }
+@keyframes rm-run { to { stroke-dashoffset:-28; } }
+.rm-info { display:grid; grid-template-columns:minmax(210px,1fr) 2.4fr; gap:8px 28px; align-items:start; min-height:112px; padding:14px 18px; border:1px solid var(--rm-line); border-left:4px solid var(--rm-route); border-radius:8px; background:#0d0d12; }
+.rm-info h2 { font-size:18px; font-weight:600; line-height:1.3; color:var(--rm-ink); }
+.rm-info p { max-width:85ch; font-size:14px; line-height:1.5; color:#cfcddb; }
+.rm-facts { margin-top:2px; font-family:'Fira Code',monospace; font-size:12px; line-height:1.65; color:var(--rm-muted); }
+.rm-row { display:flex; flex-wrap:wrap; gap:4px 24px; margin-top:8px; }
+.rm-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.rm-links button, .rm-links a { padding:4px 10px; border:1px solid var(--rm-line); border-radius:6px; font-size:12px; color:var(--rm-muted); } .rm-links button:hover, .rm-links a:hover { color:var(--rm-ink); border-color:var(--rm-soft); }
+/* On short screens the explanation stays in view while something is selected. */
+.rm-info.rm-active { position:sticky; bottom:10px; z-index:5; box-shadow:0 -10px 24px rgba(6,6,8,.75); } .rm-info.rm-hover { pointer-events:none; }
+@media (max-width:760px) { .rm-info { grid-template-columns:1fr; } @media (prefers-reduced-motion:reduce) { .rm-trace .rm-run { display:none; } .rm * { transition:none !important; } }

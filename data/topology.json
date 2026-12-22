@@ -1,0 +1,38 @@
+{
+  "roles": { "vpnGateway": "wireguard", "privateAccess": "tailscale", "sharedService": "jellyfin" },
+  "mediaMount": "/mnt/media",
+  "services": {
+    "wireguard": { "label": "WireGuard", "note": "kill switch on" },
+    "tailscale": { "label": "Tailscale", "note": "private access" },
+    "jellyfin": { "label": "Jellyfin", "note": "movies, series and music" },
+    "qbittorrent": { "label": "qBittorrent", "note": "downloads" },
+    "prowlarr": { "label": "Prowlarr", "note": "searches the indexers" },
+    "flaresolverr": { "label": "FlareSolverr", "note": "opens protected sites" },
+    "seerr": { "label": "Seerr", "note": "requests" },
+    "sonarr": { "label": "Sonarr", "note": "TV shows" },
+    "radarr": { "label": "Radarr", "note": "films" },
+    "lidarr": { "label": "Lidarr", "note": "music" },
+    "bazarr": { "label": "Bazarr", "note": "subtitles" },
+    "homeassistant": { "label": "Home Assistant", "note": "smart home" },
+    "n8n": { "label": "n8n", "note": "automation" },
+    "hermesagent": { "label": "Hermes", "note": "AI agent" },
+    "homepage": { "label": "Homepage", "note": "start page" },
+    "paperless-ngx": { "label": "Paperless", "note": "documents" },
+    "bentopdf": { "label": "BentoPDF", "note": "PDF tools" },
+    "pulse": { "label": "Pulse", "note": "monitoring" },
+    "docker": { "label": "Docker", "note": "no internet, on purpose" }
+  },
+  "disks": [
+    { "id": "disk-system", "label": "Fast SSD, 512 GB", "note": "system disk of every service", "text": "Holds Proxmox itself and the system disk of every container and of the virtual machine (ZFS pool rpool)." },
+    { "id": "disk-media", "label": "Media disk, 8 TB", "note": "library and weekly backups", "media": true },
+    { "id": "disk-experiments", "label": "Old disk, 1 TB", "note": "experiments only", "text": "A test workspace (ZFS pool experiments). It is an old disk with health warnings, so nothing important is kept on it." }
+  ],
+  "routes": {
+    "vpn": { "label": "Through WireGuard", "text": "These services can only leave through the encrypted tunnel, so websites see the VPN address and not the home one. If the tunnel drops, the kill switch cuts them off instead of letting them use the normal connection." },
+    "web": { "label": "Straight to the web", "text": "Normal outgoing traffic through the home router: posters, subtitles, emails, updates. These services call out, and the answers come back along the same line. If someone on the public web tries to start a connection instead, the router stops it." },
+    "shared": { "label": "Shared viewers", "text": "Family and friends reach Jellyfin over Tailscale, and nothing else. A firewall in the Jellyfin container lets only the movie page through." },
+    "private": { "label": "Private access", "text": "The administrator's own devices come in through the Tailscale container, which passes them on to the whole home network, as if they were at home. This way in is never shared." },
+    "blocked": { "label": "What gets blocked", "text": "A red line is someone trying to start a new connection, and the bar is where it stops. From the public web, the home router refuses it. Calls to the VPN address stop at the VPN server. Shared viewers are refused everything except the movie page. Services without a gateway have no way out to the web." },
+    "disk": { "label": "Media disk", "text": "The marked containers share the 8 TB media disk (ZFS pool media-pool). It also keeps the weekly backups of every guest, in a separate area these containers cannot see." }
+  }
+}

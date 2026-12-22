@@ -1,0 +1,47 @@
+{
+  "host": {
+    "node": "server",
+    "physicalInterface": "eno1",
+    "driver": "Intel Gigabit NIC",
+    "bridge": "vmbr0"
+  },
+  "vpnRouting": {
+    "gatewayContainer": "wireguard",
+    "vmid": 109,
+    "description": "All download and indexing traffic is strictly bound to WireGuard (CT 109). If the VPN tunnel drops, client traffic halts: a firewall kill switch on the gateway drops anything from these containers that does not leave through the tunnel, and the rules are saved so they survive a reboot.",
+    "routedContainers": [
+      {
+        "name": "prowlarr",
+        "vmid": 105,
+        "role": "Indexer Proxy"
+      },
+      {
+        "name": "qbittorrent",
+        "vmid": 110,
+        "role": "BitTorrent Downloader"
+      },
+      {
+        "name": "flaresolverr",
+        "vmid": 113,
+        "role": "Challenge Solver for Prowlarr"
+      }
+    ]
+  },
+  "meshNetwork": {
+    "tailscale": {
+      "enabled": true,
+      "nodes": [
+        {
+          "name": "jellyfin",
+          "vmid": 103,
+          "role": "Direct media streaming mesh access"
+        },
+        {
+          "name": "tailscale",
+          "vmid": 119,
+          "role": "Private subnet router for administration"
+        }
+      ]
+    }
+  }
+}

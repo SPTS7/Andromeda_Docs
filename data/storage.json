@@ -1,0 +1,95 @@
+{
+  "pools": [
+    {
+      "name": "rpool",
+      "device": "nvme0n1",
+      "deviceModel": "Patriot M.2 P320 512GB",
+      "size": "472 GB",
+      "type": "NVMe SSD (ZFS RAID0)",
+      "used": "67.4 GB",
+      "available": "390 GB",
+      "usagePercent": 15,
+      "role": "Host OS Root, LXC Root Disks, System Cache",
+      "color": "#ec4899",
+      "partitions": [
+        { "name": "nvme0n1p1", "size": "1007 KB", "type": "BIOS Boot" },
+        { "name": "nvme0n1p2", "size": "1.0 GB", "type": "vfat (EFI System Partition)" },
+        { "name": "nvme0n1p3", "size": "475.9 GB", "type": "ZFS Member (rpool)" }
+      ],
+      "datasets": [
+        { "name": "rpool/ROOT/pve-1", "mountpoint": "/", "used": "6.05 GB", "desc": "Proxmox Host OS Root filesystem" },
+        { "name": "rpool/data", "mountpoint": "/rpool/data", "used": "60.3 GB", "desc": "LXC rootfs subvolumes (CT 100-118, no CT 115) and Home Assistant VM 104 disks" },
+        { "name": "rpool/var-lib-vz", "mountpoint": "/var/lib/vz", "used": "990 MB", "desc": "Container templates, ISO images, and local storage" }
+      ]
+    },
+    {
+      "name": "media-pool",
+      "device": "sda",
+      "deviceModel": "Seagate ST8000NM000A 8TB HDD",
+      "size": "7.3 TB",
+      "type": "Bulk Storage HDD (ZFS)",
+      "used": "1.47 TB",
+      "available": "5.67 TB",
+      "usagePercent": 20,
+      "role": "High-Capacity Media Archive (Movies, Shows, Music, Torrents) and Backup Target (vzdump + host config)",
+      "color": "#3b82f6",
+      "partitions": [
+        { "name": "sda1", "size": "7.3 TB", "type": "ZFS Member (media-pool)" },
+        { "name": "sda9", "size": "8.0 MB", "type": "ZFS Reserved" }
+      ],
+      "datasets": [
+        { "name": "media-pool", "mountpoint": "/mnt/media", "used": "1.39 TB", "desc": "Shared media storage bind-mounted into Jellyfin, Arr stack, and qBittorrent" },
+        { "name": "media-pool/backups", "mountpoint": "/mnt/backups", "used": "90.6 GB", "desc": "Weekly vzdump backups of all CTs and VM 104 (local-backups, keep-last=3 + keep-weekly=4) plus host-config archives. Not mounted inside any container" }
+      ]
+    },
+    {
+      "name": "experiments",
+      "device": "sdb",
+      "deviceModel": "WDC WD10EARS 1TB HDD",
+      "size": "928 GB",
+      "type": "Experiments Workspace (ZFS)",
+      "used": "1.2 MB",
+      "available": "899 GB",
+      "usagePercent": 0,
+      "role": "Experimental Workspace (retired from backups: old disk with SMART warnings)",
+      "color": "#f59e0b",
+      "partitions": [
+        { "name": "sdb1", "size": "931.5 GB", "type": "ZFS Member (experiments pool)" },
+        { "name": "sdb9", "size": "8.0 MB", "type": "ZFS Reserved" }
+      ],
+      "datasets": [
+        { "name": "experiments", "mountpoint": "/mnt/experiments", "used": "1.2 MB", "desc": "Root experiments dataset (Immich and other tests)" },
+        { "name": "experiments/ssd-backups", "mountpoint": "/mnt/experiments/ssd-backups", "used": "96 KB", "desc": "Old backup folder, now empty (backups moved to media-pool/backups). Can be destroyed" }
+      ]
+    }
+  ],
+  "pveStorage": [
+    {
+      "id": "local-zfs",
+      "type": "zfspool",
+      "pool": "rpool/data",
+      "content": "rootdir,images",
+      "used": "45.8 GB",
+      "maxdisk": "451 GB",
+      "status": "available"
+    },
+    {
+      "id": "local",
+      "type": "dir",
+      "path": "/var/lib/vz",
+      "content": "backup,vztmpl,iso",
+      "used": "1.0 GB",
+      "maxdisk": "413 GB",
+      "status": "available"
+    },
+    {
+      "id": "local-backups",
+      "type": "dir",
+      "path": "/mnt/backups",
+      "content": "backup",
+      "used": "67.9 GB",
+      "maxdisk": "5.77 TB",
+      "status": "available"
+    }
+  ]
+}
